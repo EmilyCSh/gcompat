@@ -187,3 +187,13 @@ wchar_t *__wmemmove_chk(wchar_t *dest, const wchar_t *src, size_t n,
 
 	return wmemmove(dest, src, n);
 }
+
+wchar_t *__wmemset_chk(wchar_t *dest, const wchar_t wc, size_t n,
+                       size_t destlen)
+{
+	assert(dest != NULL);
+
+	assert(destlen >= n);
+
+	return wmemset(dest, wc, n);
+}
