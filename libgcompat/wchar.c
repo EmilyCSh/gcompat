@@ -197,3 +197,13 @@ wchar_t *__wmemset_chk(wchar_t *dest, const wchar_t wc, size_t n,
 
 	return wmemset(dest, wc, n);
 }
+
+size_t __mbsrtowcs_chk(wchar_t *restrict dest, const char **restrict src,
+                       size_t len, mbstate_t *restrict ps, size_t destlen)
+{
+	assert(src != NULL);
+
+	assert(destlen >= len);
+
+	return mbsrtowcs(dest, src, len, ps);
+}
