@@ -207,3 +207,14 @@ size_t __mbsrtowcs_chk(wchar_t *restrict dest, const char **restrict src,
 
 	return mbsrtowcs(dest, src, len, ps);
 }
+
+size_t __mbsnrtowcs_chk(wchar_t *restrict dest, const char **restrict src,
+                        size_t nmc, size_t len, mbstate_t *restrict ps,
+                        size_t destlen)
+{
+	assert(src != NULL);
+
+	assert(destlen >= len);
+
+	return mbsnrtowcs(dest, src, nmc, len, ps);
+}
