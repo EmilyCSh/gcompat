@@ -176,3 +176,14 @@ wchar_t *__wmemcpy_chk(wchar_t *dest, const wchar_t *src, size_t n,
 
 	return wmemcpy(dest, src, n);
 }
+
+wchar_t *__wmemmove_chk(wchar_t *dest, const wchar_t *src, size_t n,
+                        size_t destlen)
+{
+	assert(dest != NULL);
+	assert(src != NULL);
+
+	assert(destlen >= n);
+
+	return wmemmove(dest, src, n);
+}
