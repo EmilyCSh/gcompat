@@ -253,12 +253,76 @@ int __close(int fd)
 	return close(fd);
 }
 
-int fcntl64(int fd, int cmd, ...) {
+int fcntl64(int fd, int cmd, ...)
+{
 	int ret;
 	va_list va;
 
 	va_start(va, cmd);
-	ret = fcntl(fd, cmd, va);
+	switch (cmd) {
+	/* Commands that do not consume a third argument. */
+	case F_GETFD:
+	case F_GETFL:
+#ifdef F_GETOWN
+	case F_GETOWN:
+#endif
+#ifdef F_GETSIG
+	case F_GETSIG:
+#endif
+#ifdef F_GETLEASE
+	case F_GETLEASE:
+#endif
+#ifdef F_GETPIPE_SZ
+	case F_GETPIPE_SZ:
+#endif
+#ifdef F_GET_SEALS
+	case F_GET_SEALS:
+#endif
+		ret = fcntl(fd, cmd);
+		break;
+
+	/* Commands expecting a pointer as third argument. */
+	case F_GETLK:
+	case F_SETLK:
+	case F_SETLKW:
+#if defined(F_GETLK64) && (!defined(F_GETLK) || F_GETLK64 != F_GETLK)
+	case F_GETLK64:
+#endif
+#if defined(F_SETLK64) && (!defined(F_SETLK) || F_SETLK64 != F_SETLK)
+	case F_SETLK64:
+#endif
+#if defined(F_SETLKW64) && (!defined(F_SETLKW) || F_SETLKW64 != F_SETLKW)
+	case F_SETLKW64:
+#endif
+#ifdef F_OFD_GETLK
+	case F_OFD_GETLK:
+	case F_OFD_SETLK:
+	case F_OFD_SETLKW:
+#endif
+#ifdef F_GETOWN_EX
+	case F_GETOWN_EX:
+	case F_SETOWN_EX:
+#endif
+#ifdef F_GET_RW_HINT
+	case F_GET_RW_HINT:
+#endif
+#ifdef F_SET_RW_HINT
+	case F_SET_RW_HINT:
+#endif
+#ifdef F_GET_FILE_RW_HINT
+	case F_GET_FILE_RW_HINT:
+#endif
+#ifdef F_SET_FILE_RW_HINT
+	case F_SET_FILE_RW_HINT:
+#endif
+		ret = fcntl(fd, cmd, va_arg(va, void *));
+		break;
+
+	/* Most remaining fcntl commands consume an integer third argument. */
+	default:
+		ret = fcntl(fd, cmd, va_arg(va, int));
+		break;
+	}
 	va_end(va);
 
 	return ret;
