@@ -25,6 +25,7 @@
  */
 
 #include <malloc.h> /* memalign */
+#include <stdio.h>  /* FILE */
 #include <stdlib.h> /* {m,c,re}alloc, free */
 #include <string.h> /* memset */
 #include <unistd.h> /* sbrk */
@@ -87,6 +88,11 @@ struct mallinfo mallinfo(void)
 	struct mallinfo info;
 	memset(&info, 0, sizeof(info));
 	return info;
+}
+
+int malloc_info(int options, FILE *stream)
+{
+	return 0;
 }
 
 int malloc_trim(size_t pad)
