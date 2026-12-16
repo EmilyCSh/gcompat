@@ -79,8 +79,17 @@ ${LIBGCOMPAT_NAME}: ${LIBGCOMPAT_OBJ}
 
 ${LIBGCOMPAT_OBJ}: ${LIBGCOMPAT_INCLUDE}
 
+${LOADER_OBJ}: ${LOADER_SRC}
+	${CC} ${CPPFLAGS} ${CFLAGS} -c -ffreestanding -fno-stack-protector -fno-builtin \
+		-fPIC -fvisibility=hidden -std=c99 \
+		-DLIBGCOMPAT='"${LIBGCOMPAT_PATH}"' \
+		-DLINKER='"${LINKER_PATH}"' -DLOADER='"${LOADER_NAME}"' \
+		-Wall -Wextra -o $@ $<
+
 ${LOADER_NAME}: ${LOADER_OBJ}
-	${CC} ${CFLAGS} ${LDFLAGS} -static-pie -o ${LOADER_NAME} ${LOADER_OBJ}
+	${CC} ${CFLAGS} ${LDFLAGS} -nostdlib -shared \
+		-Wl,-e,_start -Wl,-Bsymbolic -Wl,-z,noexecstack \
+		-o ${LOADER_NAME} ${LOADER_OBJ}
 
 .c.o:
 	${CC} ${CPPFLAGS} ${CFLAGS} -c -D_BSD_SOURCE \
