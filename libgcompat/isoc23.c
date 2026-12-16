@@ -2,6 +2,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <wchar.h>
 
 long __isoc23_strtol(const char *restrict nptr, char **restrict endptr, int base)
@@ -147,3 +148,20 @@ int __isoc23_swscanf(const wchar_t *restrict str, const wchar_t *restrict fmt, .
 	va_end(ap);
 	return r;
 }
+
+#if defined(__SIZEOF_FLOAT128__) || defined(__FLT128_MANT_DIG__)
+int strfromf128(char *restrict str, size_t n, const char *restrict format,
+                __float128 fp)
+{
+	size_t len = strlen(format);
+	if (len >= 2 && len < 62) {
+		char lfmt[64];
+		memcpy(lfmt, format, len - 1);
+		lfmt[len - 1] = 'L';
+		lfmt[len] = format[len - 1];
+		lfmt[len + 1] = '\0';
+		return snprintf(str, n, lfmt, (long double)fp);
+	}
+	return snprintf(str, n, format, (double)fp);
+}
+#endif
