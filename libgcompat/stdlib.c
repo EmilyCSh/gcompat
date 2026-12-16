@@ -1,4 +1,6 @@
+#define _GNU_SOURCE
 #include <assert.h> /* assert */
+#include <dlfcn.h>  /* dlsym, RTLD_NEXT */
 #include <limits.h> /* PATH_MAX */
 #include <locale.h> /* locale_t */
 #include <stddef.h> /* NULL, size_t */
@@ -33,13 +35,12 @@ char *canonicalize_file_name(const char *path) {
  */
 char *__secure_getenv(const char *name)
 {
-	if (geteuid() != getuid() || getegid() != getgid()) {
-		return NULL;
+	static char *(*real_secure_getenv)(const char *);
+	if (!real_secure_getenv) {
+		real_secure_getenv = dlsym(RTLD_NEXT, "secure_getenv");
 	}
-
-	return getenv(name);
+	return real_secure_getenv(name);
 }
-weak_alias(__secure_getenv, secure_getenv);
 
 /**
  * Underlying function for strtod.
