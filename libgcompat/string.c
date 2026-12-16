@@ -1,6 +1,7 @@
 #define _GNU_SOURCE /* mempcpy */
 #include <assert.h> /* assert */
 #include <dlfcn.h>  /* dlsym, RTLD_NEXT */
+#include <link.h>   /* dl_iterate_phdr, ElfW */
 #include <stddef.h> /* NULL, size_t */
 #include <stdint.h> /* SIZE_MAX */
 #include <stdlib.h> /* rand_r */
@@ -222,9 +223,62 @@ char *__strdup(const char *string)
 }
 
 /**
- * Non-POSIX strerror_r.
+ * Non-POSIX strerror_r for glibc callers
+ * POSIX strerror_r for native musl shared libraries
  */
 static int (*real_strerror_r)(int, char *, size_t);
+
+struct strerror_caller {
+	uintptr_t addr;
+	int is_glibc;
+};
+
+static int check_caller_glibc(struct dl_phdr_info *info, size_t size, void *data)
+{
+	struct strerror_caller *ctx = data;
+	const ElfW(Dyn) *dyn = NULL;
+	int found = 0;
+
+	(void)size;
+	for (ElfW(Half) i = 0; i < info->dlpi_phnum; i++) {
+		const ElfW(Phdr) *p = &info->dlpi_phdr[i];
+		if (p->p_type == PT_LOAD) {
+			uintptr_t lo = info->dlpi_addr + p->p_vaddr;
+			if (ctx->addr >= lo && ctx->addr < lo + p->p_memsz) {
+				found = 1;
+			}
+		} else if (p->p_type == PT_DYNAMIC) {
+			dyn = (const ElfW(Dyn) *)(info->dlpi_addr + p->p_vaddr);
+		}
+	}
+	if (!found || !dyn) {
+		return 0;
+	}
+
+	const char *strtab = NULL;
+	for (const ElfW(Dyn) *d = dyn; d->d_tag != DT_NULL; d++) {
+		if (d->d_tag == DT_STRTAB) {
+			uintptr_t ptr = d->d_un.d_ptr;
+			if (ptr < info->dlpi_addr) {
+				ptr += info->dlpi_addr;
+			}
+			strtab = (const char *)ptr;
+			break;
+		}
+	}
+	if (!strtab) {
+		return 1;
+	}
+
+	for (const ElfW(Dyn) *d = dyn; d->d_tag != DT_NULL; d++) {
+		if (d->d_tag == DT_NEEDED &&
+		    strcmp(strtab + d->d_un.d_val, "libc.so.6") == 0) {
+			ctx->is_glibc = 1;
+			break;
+		}
+	}
+	return 1;
+}
 
 char *strerror_r(int errnum, char *buf, size_t buflen)
 {
@@ -232,8 +286,13 @@ char *strerror_r(int errnum, char *buf, size_t buflen)
 		real_strerror_r = dlsym(RTLD_NEXT, "strerror_r");
 		assert(real_strerror_r);
 	}
-	real_strerror_r(errnum, buf, buflen);
-	return buf;
+	int rc = real_strerror_r(errnum, buf, buflen);
+	struct strerror_caller ctx = {
+		.addr = (uintptr_t)__builtin_return_address(0),
+		.is_glibc = 0,
+	};
+	dl_iterate_phdr(check_caller_glibc, &ctx);
+	return ctx.is_glibc ? buf : (char *)(intptr_t)rc;
 }
 
 /**
