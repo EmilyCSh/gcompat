@@ -365,6 +365,15 @@ char *__strtok_r(char *s, const char *delim, char **save_ptr)
 	return strtok_r(s, delim, save_ptr);
 }
 
+size_t __strlcpy_chk(char *dst, const char *src, size_t n, size_t dstlen)
+{
+	assert(dst != NULL);
+	assert(src != NULL);
+	assert(dstlen >= n);
+
+	return strlcpy(dst, src, n);
+}
+
 void *memfrob(void *s, size_t n)
 {
 	unsigned char *c = s;

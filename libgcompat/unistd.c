@@ -105,6 +105,14 @@ int __open_2(const char *path, int oflag)
 }
 alias(__open_2, __open64_2);
 
+int __openat_2(int dirfd, const char *path, int oflag)
+{
+	assert(!(oflag & O_CREAT));
+
+	return openat(dirfd, path, oflag);
+}
+alias(__openat_2, __openat64_2);
+
 /**
  * Read from a file, with buffer overflow checking.
  *
@@ -144,6 +152,15 @@ ssize_t __readlink_chk(const char *path, char *buf, size_t len, size_t buflen)
 	assert(buflen >= len);
 
 	return readlink(path, buf, len);
+}
+
+ssize_t __readlinkat_chk(int dirfd, const char *path, char *buf, size_t len,
+                         size_t buflen)
+{
+	assert(buf != NULL);
+	assert(buflen >= len);
+
+	return readlinkat(dirfd, path, buf, len);
 }
 
 /**

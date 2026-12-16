@@ -1,7 +1,11 @@
+#define _GNU_SOURCE     /* ppoll */
+#include <arpa/inet.h>  /* inet_ntop */
 #include <assert.h>     /* assert */
-#include <poll.h>       /* poll, pollfd, nfds_t */
+#include <poll.h>       /* poll, ppoll, pollfd, nfds_t */
+#include <signal.h>     /* sigset_t */
 #include <stddef.h>     /* NULL */
 #include <sys/socket.h> /* recv, recvfrom */
+#include <time.h>       /* struct timespec */
 
 /**
  * Found in the wild needed by libcef.  It looks like glibc moved to a
@@ -52,4 +56,21 @@ int __poll_chk(struct pollfd *fds, nfds_t nfds, int timeout, size_t fdslen)
 	assert((fdslen / sizeof(*fds)) >= nfds);
 
 	return poll(fds, nfds, timeout);
+}
+
+int __ppoll_chk(struct pollfd *fds, nfds_t nfds, const struct timespec *tmo,
+                const sigset_t *sigmask, size_t fdslen)
+{
+	assert((fdslen / sizeof(*fds)) >= nfds);
+
+	return ppoll(fds, nfds, tmo, sigmask);
+}
+
+const char *__inet_ntop_chk(int af, const void *src, char *dst,
+                            socklen_t size, size_t dst_size)
+{
+	assert(dst != NULL);
+	assert(dst_size >= size);
+
+	return inet_ntop(af, src, dst, size);
 }
