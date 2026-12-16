@@ -55,3 +55,14 @@ void *__duplocale(struct glibc_locale *loc) {
 }
 
 alias(__duplocale, duplocale);
+
+void __freelocale(struct glibc_locale *loc) {
+	/* (void *)-1 is LC_GLOBAL_LOCALE */
+	if (loc == NULL || loc == (void *)-1) {
+		return;
+	}
+
+	free(loc);
+}
+
+alias(__freelocale, freelocale);
