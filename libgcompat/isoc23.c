@@ -149,14 +149,22 @@ int __isoc23_swscanf(const wchar_t *restrict str, const wchar_t *restrict fmt, .
 	return r;
 }
 
-#if defined(__SIZEOF_FLOAT128__) || defined(__FLT128_MANT_DIG__)
-__float128 strtof128(const char *restrict nptr, char **restrict endptr)
+#if defined(__clang__) && defined(__SIZEOF_FLOAT128__)
+typedef __float128 gcompat_f128;
+#define HAVE_GCOMPAT_F128 1
+#elif !defined(__clang__) && defined(__FLT128_MANT_DIG__)
+__extension__ typedef _Float128 gcompat_f128;
+#define HAVE_GCOMPAT_F128 1
+#endif
+
+#ifdef HAVE_GCOMPAT_F128
+gcompat_f128 strtof128(const char *restrict nptr, char **restrict endptr)
 {
-	return (__float128)strtold(nptr, endptr);
+	return (gcompat_f128)strtold(nptr, endptr);
 }
 
 int strfromf128(char *restrict str, size_t n, const char *restrict format,
-                __float128 fp)
+                gcompat_f128 fp)
 {
 	size_t len = strlen(format);
 	if (len >= 2 && len < 62) {
