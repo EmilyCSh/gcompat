@@ -16,6 +16,7 @@ LIBGCOMPAT_SRC = \
 	libgcompat/malloc.c		\
 	libgcompat/math.c		\
 	libgcompat/misc.c		\
+	libgcompat/mutex.c		\
 	libgcompat/netdb.c		\
 	libgcompat/pthread.c		\
 	libgcompat/pwd.c		\
