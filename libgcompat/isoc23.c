@@ -150,6 +150,11 @@ int __isoc23_swscanf(const wchar_t *restrict str, const wchar_t *restrict fmt, .
 }
 
 #if defined(__SIZEOF_FLOAT128__) || defined(__FLT128_MANT_DIG__)
+__float128 strtof128(const char *restrict nptr, char **restrict endptr)
+{
+	return (__float128)strtold(nptr, endptr);
+}
+
 int strfromf128(char *restrict str, size_t n, const char *restrict format,
                 __float128 fp)
 {
