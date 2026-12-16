@@ -336,7 +336,38 @@ void _start_c(long *p)
 	
 	new_argv[6 + argc] = NULL;
 
+#ifdef GCOMPAT_LIBPATH
+	int envc = 0;
+	while (envp[envc]) envc++;
+	char *new_envp[envc + 2];
+	char libpath_env[PATH_MAX];
+	int out = 0;
+	int found_ldpath = 0;
+
+	for (int i = 0; i < envc; i++) {
+		if (!found_ldpath && s_has_prefix(envp[i], "LD_LIBRARY_PATH=")) {
+			found_ldpath = 1;
+			size_t lp = s_copy(libpath_env, envp[i], sizeof(libpath_env));
+			if (lp > 16 && lp + 1 < sizeof(libpath_env)) {
+				libpath_env[lp++] = ':';
+				libpath_env[lp] = '\0';
+			}
+			s_copy(libpath_env + lp, GCOMPAT_LIBPATH, sizeof(libpath_env) - lp);
+			new_envp[out++] = libpath_env;
+		} else {
+			new_envp[out++] = envp[i];
+		}
+	}
+	if (!found_ldpath) {
+		s_copy(libpath_env, "LD_LIBRARY_PATH=" GCOMPAT_LIBPATH, sizeof(libpath_env));
+		new_envp[out++] = libpath_env;
+	}
+	new_envp[out] = NULL;
+
+	sys4(SYS_execve, (long)linker, (long)new_argv, (long)new_envp, 0);
+#else
 	sys4(SYS_execve, (long)linker, (long)new_argv, (long)envp, 0);
+#endif
 	write_err("gcompat loader: execve failed\n");
 	die(127);
 }
