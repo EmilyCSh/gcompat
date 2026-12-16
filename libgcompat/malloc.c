@@ -101,6 +101,12 @@ int malloc_trim(size_t pad)
 	return 0;
 }
 
+int mallopt(int param, int value)
+{
+	/* Tuning parameters are glibc-allocator specific. */
+	return 1;
+}
+
 void mtrace(void)
 {
 	/* Not implemented on purpose. */
