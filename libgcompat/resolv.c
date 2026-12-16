@@ -44,7 +44,6 @@ int __res_init(void)
 {
 	return res_init();
 }
-weak_alias(__res_init, res_init);
 
 int __res_search(const char *dname, int class, int type, unsigned char *answer,
                  int anslen)
