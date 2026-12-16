@@ -107,3 +107,18 @@ int pthread_mutex_unlock(pthread_mutex_t *m)
 #endif
 	return real_unlock(m);
 }
+
+int pthread_mutexattr_settype(pthread_mutexattr_t *attr, int type)
+{
+	static int (*real_settype)(pthread_mutexattr_t *, int);
+	if (!real_settype) {
+		real_settype = dlsym(RTLD_NEXT, "pthread_mutexattr_settype");
+	}
+
+	/* Map glibc PTHREAD_MUTEX_ADAPTIVE_NP (3) to PTHREAD_MUTEX_NORMAL */
+	if (type == 3) {
+		type = PTHREAD_MUTEX_NORMAL;
+	}
+
+	return real_settype(attr, type);
+}

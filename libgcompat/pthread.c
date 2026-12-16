@@ -68,6 +68,8 @@ int pthread_mutexattr_getkind_np(const pthread_mutexattr_t *attr, int *kind)
  */
 int pthread_mutexattr_setkind_np(pthread_mutexattr_t *attr, int kind)
 {
+	if (kind == 3)
+		kind = PTHREAD_MUTEX_NORMAL;
 	if (kind > PTHREAD_MUTEX_ERRORCHECK || kind < PTHREAD_MUTEX_NORMAL)
 		return EINVAL;
 
