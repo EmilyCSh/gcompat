@@ -14,6 +14,21 @@
 static char exe[PATH_MAX], *linker;
 static ssize_t (*real_readlink)(const char *, char *, size_t);
 
+static int is_proc_self_exe(const char *path)
+{
+	if (!strcmp(path, "/proc/self/exe")) {
+		return 1;
+	}
+	if (!strncmp(path, "/proc/", 6)) {
+		char *end;
+		long pid = strtol(path + 6, &end, 10);
+		if (end != path + 6 && pid == (long)getpid() && !strcmp(end, "/exe")) {
+			return 1;
+		}
+	}
+	return 0;
+}
+
 ssize_t readlink(const char *path, char *buf, size_t len)
 {
 	if (real_readlink == NULL) {
@@ -24,7 +39,7 @@ ssize_t readlink(const char *path, char *buf, size_t len)
 		}
 	}
 
-	if (!strcmp(path, "/proc/self/exe")) {
+	if (is_proc_self_exe(path)) {
 		int fd;
 
 		if (exe[0] == '\0') {
