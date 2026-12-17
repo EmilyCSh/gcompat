@@ -143,6 +143,9 @@ size_t __mbrlen(const char *restrict s, size_t n, mbstate_t *restrict st)
 wchar_t *__wcsncpy_chk(wchar_t *dest, const wchar_t *src, size_t n,
                        size_t destlen)
 {
+	if (n == 0) {
+		return dest;
+	}
 	assert(dest != NULL);
 	assert(src != NULL);
 
@@ -169,6 +172,9 @@ wchar_t *__wcscat_chk(wchar_t *dest, const wchar_t *src, size_t n)
 wchar_t *__wmemcpy_chk(wchar_t *dest, const wchar_t *src, size_t n,
                        size_t destlen)
 {
+	if (n == 0) {
+		return dest;
+	}
 	assert(dest != NULL);
 	assert(src != NULL);
 
@@ -180,6 +186,9 @@ wchar_t *__wmemcpy_chk(wchar_t *dest, const wchar_t *src, size_t n,
 wchar_t *__wmemmove_chk(wchar_t *dest, const wchar_t *src, size_t n,
                         size_t destlen)
 {
+	if (n == 0) {
+		return dest;
+	}
 	assert(dest != NULL);
 	assert(src != NULL);
 
@@ -191,6 +200,9 @@ wchar_t *__wmemmove_chk(wchar_t *dest, const wchar_t *src, size_t n,
 wchar_t *__wmemset_chk(wchar_t *dest, const wchar_t wc, size_t n,
                        size_t destlen)
 {
+	if (n == 0) {
+		return dest;
+	}
 	assert(dest != NULL);
 
 	assert(destlen >= n);

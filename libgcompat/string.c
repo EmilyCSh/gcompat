@@ -20,6 +20,9 @@
  */
 void *__memcpy_chk(void *dest, const void *src, size_t n, size_t destlen)
 {
+	if (n == 0) {
+		return dest;
+	}
 	assert(dest != NULL);
 	assert(src != NULL);
 	assert(destlen >= n);
@@ -39,6 +42,9 @@ void *__memcpy_chk(void *dest, const void *src, size_t n, size_t destlen)
  */
 void *__memmove_chk(void *dest, const void *src, size_t n, size_t destlen)
 {
+	if (n == 0) {
+		return dest;
+	}
 	assert(dest != NULL);
 	assert(src != NULL);
 	assert(destlen >= n);
@@ -63,6 +69,9 @@ void *__mempcpy(void *dest, const void *src, size_t n)
  */
 void *__mempcpy_chk(void *dest, const void *src, size_t n, size_t destlen)
 {
+	if (n == 0) {
+		return dest;
+	}
 	assert(dest != NULL);
 	assert(src != NULL);
 	assert(destlen >= n);
@@ -82,6 +91,9 @@ void *__mempcpy_chk(void *dest, const void *src, size_t n, size_t destlen)
  */
 void *__memset_chk(void *s, int c, size_t n, size_t buflen)
 {
+	if (n == 0) {
+		return s;
+	}
 	assert(s != NULL);
 	assert(buflen >= n);
 
@@ -90,6 +102,9 @@ void *__memset_chk(void *s, int c, size_t n, size_t buflen)
 
 void __explicit_bzero_chk(void *s, size_t n, size_t buflen)
 {
+	if (n == 0) {
+		return;
+	}
 	assert(s != NULL);
 	assert(buflen >= n);
 
@@ -138,6 +153,9 @@ char *__stpcpy_chk(char *dest, const char *src, size_t destlen)
  */
 char *__stpncpy_chk(char *dest, const char *src, size_t n, size_t destlen)
 {
+	if (n == 0) {
+		return dest;
+	}
 	assert(dest != NULL);
 	assert(src != NULL);
 	assert(destlen >= n);
@@ -324,6 +342,9 @@ char *__strncat_chk(char *dest, const char *src, size_t n, size_t destlen)
  */
 char *__strncpy_chk(char *dest, const char *src, size_t n, size_t destlen)
 {
+	if (n == 0) {
+		return dest;
+	}
 	assert(dest != NULL);
 	assert(src != NULL);
 	assert(destlen >= n);
@@ -367,7 +388,7 @@ char *__strtok_r(char *s, const char *delim, char **save_ptr)
 
 size_t __strlcpy_chk(char *dst, const char *src, size_t n, size_t dstlen)
 {
-	assert(dst != NULL);
+	assert(dst != NULL || n == 0);
 	assert(src != NULL);
 	assert(dstlen >= n);
 
